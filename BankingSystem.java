@@ -32,10 +32,13 @@ public class BankingSystem {
             throw new IllegalArgumentException("Invalid withdrawal amount.");
         }
 
+        if (amount > 500) {
+            throw new IllegalArgumentException("Daily withdrawal limit exceeded.");
+        }
+
         if (amount > balance) {
             throw new IllegalArgumentException("Insufficient balance.");
         }
-
         balance -= amount;
     }
 

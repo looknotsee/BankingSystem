@@ -2,83 +2,129 @@ import java.util.Scanner;
 
 public class BankingSystem {
 
-    static String accountName = "John";
-    static double balance = 1000;
+    private final String accountName;
+    private double balance;
 
-    public static void deposit(double a) {
-
-        balance = balance + a;
-
-        System.out.println("Deposit successful!");
-        System.out.println("New Balance: " + balance);
-    }
-
-    public static void withdraw(double a) {
-
-        if (a <= balance) {
-
-            balance = balance - a;
-
-            System.out.println("Withdrawal successful!");
-            System.out.println("New Balance: " + balance);
-
-        } else {
-            System.out.println("Insufficient balance.");
+    // Constructor
+    public BankingSystem(String accountName, double balance) {
+        if (!Double.isFinite(balance) || balance < 0) {
+            throw new IllegalArgumentException("Invalid initial balance.");
         }
+
+        this.accountName = accountName;
+        this.balance = balance;
     }
 
-    public static void display() {
+    public void deposit(double amount) {
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Invalid deposit amount.");
+        }
 
+        if (!Double.isFinite(balance + amount)) {
+            throw new IllegalArgumentException("Balance limit exceeded.");
+        }
+
+        balance += amount;
+    }
+
+    public void withdraw(double amount) {
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Invalid withdrawal amount.");
+        }
+
+        if (amount > balance) {
+            throw new IllegalArgumentException("Insufficient balance.");
+        }
+
+        balance -= amount;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void displayAccount() {
         System.out.println("Account Name: " + accountName);
-        System.out.println("Balance: " + balance);
+        System.out.printf("Balance: %.2f%n", balance);
+    }
+
+    public static void displayMenu() {
+        System.out.println("\n===== BANKING SYSTEM =====");
+        System.out.println("1. Display Account");
+        System.out.println("2. Deposit");
+        System.out.println("3. Withdraw");
+        System.out.println("4. Exit");
+        System.out.print("Enter choice: ");
     }
 
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in);
+        BankingSystem account = new BankingSystem("John", 1000);
 
         int choice = 0;
 
         do {
+            displayMenu();
 
-            System.out.println("\n===== BANKING SYSTEM =====");
-            System.out.println("1. Display Account");
-            System.out.println("2. Deposit");
-            System.out.println("3. Withdraw");
-            System.out.println("4. Exit");
+            if (!scanner.hasNextInt()) {
+                if (!scanner.hasNext()) {
+                    break;
+                }
+                System.out.println("Invalid input.");
+                scanner.next();
+                continue;
+            }
 
-            System.out.print("Enter choice: ");
-            choice = sc.nextInt();
+            choice = scanner.nextInt();
 
-            if (choice == 1) {
+            try {
+                switch (choice) {
+                    case 1:
+                        account.displayAccount();
+                        break;
 
-                display();
+                    case 2:
+                    case 3:
+                        System.out.print("Enter amount: ");
 
-            } else if (choice == 2) {
+                        if (!scanner.hasNextDouble()) {
+                            if (!scanner.hasNext()) {
+                                choice = 4;
+                                break;
+                            }
+                            System.out.println("Invalid amount.");
+                            scanner.next();
+                            break;
+                        }
 
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
+                        double amount = scanner.nextDouble();
 
-                deposit(amount);
+                        if (choice == 2) {
+                            account.deposit(amount);
+                            System.out.println("Deposit successful!");
+                        } else {
+                            account.withdraw(amount);
+                            System.out.println("Withdrawal successful!");
+                        }
 
-            } else if (choice == 3) {
+                        System.out.printf("New Balance: %.2f%n",
+                                account.getBalance());
+                        break;
 
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
+                    case 4:
+                        System.out.println("Thank you for banking!");
+                        break;
 
-                withdraw(amount);
-
-            } else if (choice == 4) {
-
-                System.out.println("Thank you for banking!");
-
-            } else {
-
-                System.out.println("Invalid choice.");
+                    default:
+                        System.out.println("Invalid choice.");
+                }
+            } catch (IllegalArgumentException exception) {
+                System.out.println(exception.getMessage());
             }
 
         } while (choice != 4);
 
+        scanner.close();
     }
 }
-

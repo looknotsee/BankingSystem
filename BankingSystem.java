@@ -5,6 +5,9 @@ public class BankingSystem {
     private final String accountName;
     private double balance;
 
+    private static final double DAILY_LIMIT = 500;
+    private double totalWithdrawn = 0;
+
     // Constructor
     public BankingSystem(String accountName, double balance) {
         if (!Double.isFinite(balance) || balance < 0) {
@@ -32,11 +35,18 @@ public class BankingSystem {
             throw new IllegalArgumentException("Invalid withdrawal amount.");
         }
 
+        // Check cumulative withdrawal limit
+        if (totalWithdrawn + amount > DAILY_LIMIT) {
+            throw new IllegalArgumentException(
+                "Daily withdrawal limit exceeded.");
+        }
+
         if (amount > balance) {
             throw new IllegalArgumentException("Insufficient balance.");
         }
 
         balance -= amount;
+        totalWithdrawn += amount;
     }
 
     public double getBalance() {
@@ -71,6 +81,7 @@ public class BankingSystem {
                 if (!scanner.hasNext()) {
                     break;
                 }
+
                 System.out.println("Invalid input.");
                 scanner.next();
                 continue;
@@ -93,6 +104,7 @@ public class BankingSystem {
                                 choice = 4;
                                 break;
                             }
+
                             System.out.println("Invalid amount.");
                             scanner.next();
                             break;
